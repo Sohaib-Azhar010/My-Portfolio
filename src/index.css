@@ -64,7 +64,7 @@
   background: rgba(215, 226, 234, 0.3);
 }
 
-/* Smooth scroll */
+/* Lenis handles smooth scrolling; keep native scroll-behavior auto */
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
 }

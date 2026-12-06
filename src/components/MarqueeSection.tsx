@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
 
 const techStack = [
-  'React.js', 'Next.js', 'Laravel', 'NestJS', 'TypeScript', 
+  'React.js', 'Next.js', 'Laravel', 'NestJS', 'TypeScript',
   'PostgreSQL', 'MySQL', 'Prisma', 'Docker', 'Jest',
   'Git', 'Supabase', 'REST APIs', 'Tailwind CSS', 'Node.js',
   'Redis', 'GraphQL', 'Postman', 'PgAdmin', 'Vite',
@@ -10,35 +11,36 @@ const techStack = [
 
 const row1 = techStack.slice(0, 11);
 const row2 = techStack.slice(11);
+const tripled1 = [...row1, ...row1, ...row1];
+const tripled2 = [...row2, ...row2, ...row2];
 
 export function MarqueeSection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const [offset, setOffset] = useState(0);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start'],
+  });
 
-  useEffect(() => {
-    const handleScroll = () => {
-      if (!sectionRef.current) return;
-      const rect = sectionRef.current.getBoundingClientRect();
-      const sectionTop = window.scrollY + rect.top;
-      const raw = (window.scrollY - sectionTop + window.innerHeight) * 0.3;
-      setOffset(raw);
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  // Triple arrays for seamless loop
-  const tripled1 = [...row1, ...row1, ...row1];
-  const tripled2 = [...row2, ...row2, ...row2];
+  const x1 = useTransform(scrollYProgress, [0, 1], [-220, 180]);
+  const x2 = useTransform(scrollYProgress, [0, 1], [180, -220]);
 
   return (
     <section
       ref={sectionRef}
-      className="bg-[#0C0C0C] pt-24 sm:pt-32 md:pt-40 pb-10 overflow-hidden"
+      className="bg-[#0C0C0C]/85 pt-24 sm:pt-32 md:pt-40 pb-10 overflow-hidden"
+      style={{ perspective: '900px' }}
     >
       {/* Row 1 — moves right */}
-      <div className="flex gap-3 mb-3" style={{ transform: `translateX(${offset - 200}px)`, willChange: 'transform' }}>
+      <motion.div
+        className="flex gap-3 mb-3"
+        style={{
+          x: x1,
+          rotateX: 9,
+          z: -40,
+          transformStyle: 'preserve-3d',
+          willChange: 'transform',
+        }}
+      >
         {tripled1.map((tech, i) => (
           <div
             key={`r1-${i}`}
@@ -49,10 +51,19 @@ export function MarqueeSection() {
             </span>
           </div>
         ))}
-      </div>
+      </motion.div>
 
       {/* Row 2 — moves left */}
-      <div className="flex gap-3" style={{ transform: `translateX(${-(offset - 200)}px)`, willChange: 'transform' }}>
+      <motion.div
+        className="flex gap-3"
+        style={{
+          x: x2,
+          rotateX: -9,
+          z: -40,
+          transformStyle: 'preserve-3d',
+          willChange: 'transform',
+        }}
+      >
         {tripled2.map((tech, i) => (
           <div
             key={`r2-${i}`}
@@ -63,7 +74,7 @@ export function MarqueeSection() {
             </span>
           </div>
         ))}
-      </div>
+      </motion.div>
     </section>
   );
 }
